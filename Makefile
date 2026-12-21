@@ -31,13 +31,15 @@ SPACY_DOWNLOAD ?= $(lang)_core_web_$(WORDLIST_SIZE)
 #: Default target - same as "develop"
 all: develop
 
-#: Download bcp47 which is used needed to support Mathics3 builtin WordTranslation
-download-bcp47:
-	$(PYTHON) ./admin-tools/download-bcp47.py
+#: Download nltk corpus files, bcp47, english_wordnet, etc.
+# These used needed to support Mathics3 Language functions like builtin
+# WordTranslation.
+download-data:
+	$(PYTHON) ./admin-tools/download-data.py
 
 #: Word-list data. Customize with lang and eventually WORDLIST_SIZE variables
 wordlist:
-	$(PYTHON) -m nltk.downloader wordnet2022 omw-1.4
+	$(PYTHON) -m nltk.downloader english_wordnet omw-1.4
 	$(PYTHON) -m spacy download $(SPACY_DOWNLOAD)
 
 #: Check Python version, and install PyPI dependencies

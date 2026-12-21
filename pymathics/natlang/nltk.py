@@ -6,6 +6,7 @@ nltk backend
 
 import re
 from itertools import chain
+from typing import ClassVar, Final
 
 import nltk
 from mathics.builtin.codetables import iso639_3
@@ -54,11 +55,11 @@ def _parse_nltk_lookup_error(e):
 class _WordNetBuiltin(Builtin):
     requires = ("nltk",)
 
-    options = {
+    options: Final[ClassVar[dict[str, str]]] = {
         "Language": '"English"',
     }
 
-    messages = {
+    messages: Final[ClassVar[dict[str, str]]] = {
         "package": "NLTK's `` corpus is not installed. Please install it using nltk.download().",
         "lang": 'Language "`1`" is currently not supported with `2`[]. Please install it manually.',
         # 'load': 'Loading `1` word data. Please wait.',
@@ -72,10 +73,10 @@ class _WordNetBuiltin(Builtin):
 
     def _init_wordnet(self, evaluation: Evaluation, language_name, language_code):
         try:
-            wordnet_resource = nltk.data.find("corpora/wordnet2022")
+            wordnet_resource = nltk.data.find("corpora/english_wordnet")
             _init_nltk_maps()
         except LookupError:
-            evaluation.message(self.get_name(), "package", "wordnet2022")
+            evaluation.message(self.get_name(), "package", "english_wordnet")
             return None
 
         try:

@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 import os
 import sys
 
@@ -22,7 +20,7 @@ class CustomCommands(egg_info):
     def finalize_options(self):
         """Run program to create JSON tables"""
         os.system(f"{sys.executable} -m spacy download {lang}")
-        os.system(f"{sys.executable} -m nltk.downloader 'wordnet2022 omw")
+        os.system(f"{sys.executable} -m nltk.downloader 'english_wordnet omw")
         super().finalize_options()
 
 
