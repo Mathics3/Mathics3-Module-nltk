@@ -22,10 +22,11 @@ SPACY_DOWNLOAD ?= $(lang)_core_web_$(WORDLIST_SIZE)
    check \
    check-consistency-and-style \
    clean \
-   develop dist doc doc-data \
+   develop dist doc doc-data download \
    pypi-setup \
    pytest \
    rmChangeLog \
+   wordlist \
    test
 
 #: Default target - same as "develop"
@@ -37,19 +38,13 @@ all: develop
 download-data:
 	$(PYTHON) ./admin-tools/download-data.py
 
-#: Word-list data. Customize with lang and eventually WORDLIST_SIZE variables
-wordlist:
-	$(PYTHON) -m nltk.downloader english_wordnet omw-1.4
-	$(PYTHON) -m spacy download $(SPACY_DOWNLOAD)
-
 #: Check Python version, and install PyPI dependencies
 pypi-setup:
 	$(PIP) install --no-build-isolation -e .
 
 #: Set up to run from the source tree
-develop: pypi-setup
-	$(MAKE) wordlist
-	$(MAKE) download-bcp47
+develop wordlist:
+	$(MAKE) download-data
 
 #: Run tests
 test check: pytest doctest

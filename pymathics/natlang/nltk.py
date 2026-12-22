@@ -53,11 +53,11 @@ def _parse_nltk_lookup_error(e):
 class _WordNetBuiltin(Builtin):
     requires = ("nltk",)
 
-    options: Final[ClassVar[dict[str, str]]] = {
+    options: ClassVar[dict[str, str]] = {
         "Language": '"English"',
     }
 
-    messages: Final[ClassVar[dict[str, str]]] = {
+    messages: ClassVar[dict[str, str]] = {
         "package": "NLTK's `` corpus is not installed. Please install it using nltk.download().",
         "lang": 'Language "`1`" is currently not supported with `2`[]. Please install it manually.',
         # 'load': 'Loading `1` word data. Please wait.',
