@@ -1,33 +1,16 @@
-import os
+import subprocess
 import sys
+from pathlib import Path
 
 from setuptools import setup
-from setuptools.command.egg_info import egg_info
-
-# Full package name with two-letter language code, e.g. fr, zh
-lang = os.environ.get("lang", "en_core_web_md")
-
-# Size of wordlist used
-# sm=small, lg=large, md=medium.
-WORDLIST_SIZE = os.environ.get("WORDLIST_SIZE", "md")
-
-SPACY_DOWNLOAD = os.environ.get("SPACY_DOWNLOAD", lang)
+from setuptools.command.build_py import build_py
 
 
-class CustomCommands(egg_info):
-    """This runs as part of building an sdist"""
-
-    def finalize_options(self):
-        """Run program to create JSON tables"""
-        os.system(f"{sys.executable} -m spacy download {lang}")
-        os.system(f"{sys.executable} -m nltk.downloader 'english_wordnet omw")
-        super().finalize_options()
+class BuildPyWithNltkData(build_py):
+    def run(self) -> None:
+        script = Path(__file__).resolve().parent / "admin-tools" / "download-data.py"
+        subprocess.run([sys.executable, str(script)], check=True)
+        super().run()
 
 
-# FIXME:
-# consider using langid3 and pyenchant
-
-setup(
-    cmdclass={"egg_info": CustomCommands},
-    zip_safe=False,
-)
+setup(cmdclass={"build_py": BuildPyWithNltkData})

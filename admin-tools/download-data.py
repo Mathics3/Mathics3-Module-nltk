@@ -12,6 +12,8 @@ from pathlib import Path
 
 import nltk
 
+# TODO: consider using langid3 and pyenchant
+
 # Package IDs -> expected corpus paths under NLTK_DATA
 PACKAGES: list[tuple[str, str]] = [
     ("bcp47", "corpora/bcp47"),
