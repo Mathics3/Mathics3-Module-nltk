@@ -1,7 +1,5 @@
-# -*- coding: utf-8 -*-
 """
 Language Translation
-
 """
 
 # This is under Text Normalization in WR. But also in Natural Language Processing,
@@ -9,8 +7,6 @@ Language Translation
 # modules.
 #
 # TODO: WordTranslation, TextTranslation
-
-from typing import Union
 
 import langid  # see https://github.com/saffsd/langid.py
 import pycountry
@@ -24,6 +20,14 @@ from nltk.corpus import wordnet as wn
 from nltk.corpus.reader.wordnet import WordNetError
 
 sort_order = "Language Translation"
+
+try:
+    import lgn
+
+    _HAVE_LGN = True
+except ImportError:
+    lgn = None
+    _HAVE_LGN = False
 
 
 class LanguageIdentify(Builtin):
@@ -42,7 +46,7 @@ class LanguageIdentify(Builtin):
 
     summary_text = "determine the predominant human language in a string"
 
-    def eval(self, text: String, evaluation: Evaluation) -> Union[Symbol, String]:
+    def eval(self, text: String, evaluation: Evaluation) -> Symbol | String:
         "LanguageIdentify[text_String]"
 
         # an alternative: https://github.com/Mimino666/langdetect
@@ -88,6 +92,8 @@ def eval_WordTranslation(word: str, language_name: str):
     """
     Return a list of translations of `word` in English to `language_name`.
     """
+    if not _HAVE_LGN:
+        return SymbolFailed
 
     # Convert "language_name" using NLTK's langnames utility
     # to its 3-letter ISO 639-3 code.

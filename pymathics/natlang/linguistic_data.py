@@ -1,10 +1,10 @@
-# -*- coding: utf-8 -*-
 """
 Linguistic Data
 
 See the corresponding <url>:WMA:https://reference.wolfram.com/language/guide/LinguisticData.html</url> guide.
 
 """
+
 # This module uses nltk.
 
 
@@ -393,9 +393,7 @@ class WordData(_WordListBuiltin):
         evaluation.message(self.get_name(), "notprop", property)
 
     def _parts_of_speech(self, py_word, wordnet, language_code):
-        parts = set(
-            syn.pos() for syn, _ in self._senses(py_word, wordnet, language_code)
-        )
+        parts = {syn.pos() for syn, _ in self._senses(py_word, wordnet, language_code)}
         if not parts:
             return Expression(SymbolMissing, StringNotAvailable)
         else:

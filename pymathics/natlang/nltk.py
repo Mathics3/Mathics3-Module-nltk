@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 """
 nltk backend
 """
@@ -16,7 +14,7 @@ from mathics.core.evaluation import Evaluation
 from mathics.core.symbols import strip_context
 from pattern.text.en import lexeme, pluralize
 
-# Don't consider this for user documentation
+# Don't consider this for user documentation.
 no_doc = True
 
 
@@ -66,7 +64,7 @@ class _WordNetBuiltin(Builtin):
         "wordnet": "WordNet returned the following error: ``",
     }
 
-    _wordnet_instances = {}
+    _wordnet_instances = {}  # noqa: RUF012
 
     def _language_name(self, evaluation: Evaluation, options: dict):
         return self.get_option(options, "Language", evaluation)
@@ -141,7 +139,7 @@ class _WordNetBuiltin(Builtin):
 
     @staticmethod
     def _list_syn_form(syn):
-        what, pos, nr = _WordNetBuiltin._decode_synset(syn)
+        what, pos, _nr = _WordNetBuiltin._decode_synset(syn)
 
         def containers():
             for name in syn.lemma_names():
@@ -159,7 +157,7 @@ class _WordNetBuiltin(Builtin):
 
     @staticmethod
     def syn(syn, wordnet, language_code) -> tuple:
-        what, pos, nr = _WordNetBuiltin._decode_synset(syn)
+        what, pos, _nr = _WordNetBuiltin._decode_synset(syn)
         for s, form in _WordNetBuiltin._iterate_senses(what, wordnet, language_code):
             if s == syn:
                 return form
@@ -177,19 +175,18 @@ class _WordNetBuiltin(Builtin):
             if syn.lexname() in ("noun.location", "noun.person"):
                 continue  # ignore
 
-            what, pos, containers = _WordNetBuiltin._list_syn_form(syn)
+            _what, pos, containers = _WordNetBuiltin._list_syn_form(syn)
 
             for container in containers():
                 container = container.replace("_", " ")
-                if container != word:
-                    if container not in used:
-                        used.add(container)
-                        yield syn, (
-                            output_word,
-                            pos,
-                            _WordNetBuiltin._capitalize(container),
-                        )
-                        break
+                if container != word and container not in used:
+                    used.add(container)
+                    yield syn, (
+                        output_word,
+                        pos,
+                        _WordNetBuiltin._capitalize(container),
+                    )
+                    break
 
     def _senses(self, word, wordnet, language_code):
         if isinstance(word, tuple):  # find forms like ["tree", "Noun", "WoodyPlant"]
@@ -204,7 +201,7 @@ class _WordNetBuiltin(Builtin):
 
 
 class _WordListBuiltin(_WordNetBuiltin):
-    _dictionary = {}
+    _dictionary = {}  # noqa: RUF012
 
     def _words(self, language_name, ilk, evaluation):
         wordnet, language_code = self._load_wordnet(evaluation, language_name)
@@ -212,7 +209,7 @@ class _WordListBuiltin(_WordNetBuiltin):
         if not wordnet:
             return
 
-        key = "%s.%s" % (language_code, ilk)
+        key = f"{language_code}.{ilk}"
         words = self._dictionary.get(key)
         if not words:
             try:
@@ -225,8 +222,7 @@ class _WordListBuiltin(_WordNetBuiltin):
                         evaluation.message(
                             self.get_name(),
                             "wordnet",
-                            "type: %s should be in %s"
-                            % (ilk, _wordnet_type_to_pos.keys()),
+                            f"type: {ilk} should be in {_wordnet_type_to_pos.keys()}",
                         )
                         return
 
