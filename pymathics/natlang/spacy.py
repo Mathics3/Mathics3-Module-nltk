@@ -7,13 +7,13 @@ Spacy tools
 
 import heapq
 import re
-from typing import ClassVar
+from typing import ClassVar, Final
 
 import spacy
 from mathics.core.atoms import String
 from mathics.core.builtin import Builtin
 from mathics.core.evaluation import Evaluation
-from mathics.core.symbols import strip_context
+from mathics.core.symbols import Symbol, strip_context
 from mathics.core.systemsymbols import SymbolAlternatives
 from spacy.tokens import Span
 
@@ -54,6 +54,9 @@ _pos_tags = {
 }
 
 
+SymbolContaining: Final[Symbol] = Symbol("Pymathics`Containing")
+
+
 def _cases(doc, form):
     if isinstance(form, String):
         generators = [_forms.get(form.value)]
@@ -61,7 +64,7 @@ def _cases(doc, form):
         if not all(isinstance(f, String) for f in form.elements):
             return  # error
         generators = [_forms.get(f.value) for f in form.elements]
-    elif form.has_form("Pymathics`Containing", 2):
+    elif form.has_form(SymbolContaining, 2):
         for t in _containing(doc, *form.elements):
             yield t
         return
@@ -194,7 +197,9 @@ class _SpacyBuiltin(Builtin):
         "German": "de",
     }
 
-    _spacy_instances = {}
+    def __init__(self, *args, **kwargs):
+        super().__init__()
+        self._spacy_instances = {}
 
     def _load_spacy(self, evaluation: Evaluation, options: dict):
         language_code = None
@@ -209,12 +214,12 @@ class _SpacyBuiltin(Builtin):
             )
             return None
 
-        instance = _SpacyBuiltin._spacy_instances.get(language_code)
+        instance = self._spacy_instances.get(language_code)
         if instance:
             return instance
 
         try:
-            instance = spacy.load(f"{language_code}_core_web_sm")
+            instance = spacy.load(f"{language_code}_core_web_md")
 
             # "via" parameter no longer exists. This was used in MATHICS3_SPACY_DATA
             # if "MATHICS3_SPACY_DATA" in os.environ:
@@ -224,7 +229,7 @@ class _SpacyBuiltin(Builtin):
             # else:
             #     instance = spacy.load(f"{language_code}_core_web_md")
 
-            _SpacyBuiltin._spacy_instances[language_code] = instance
+            self._spacy_instances[language_code] = instance
             return instance
         except RuntimeError as e:
             evaluation.message(self.get_name(), "runtime", str(e))

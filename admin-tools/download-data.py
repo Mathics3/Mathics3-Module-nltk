@@ -49,7 +49,7 @@ def _resolve_spacy_model() -> str:
         return explicit
 
     lang = os.environ.get("lang", "en").strip() or "en"
-    wordlist_size = os.environ.get("WORDLIST_SIZE", "sm").strip() or "sm"
+    wordlist_size = os.environ.get("WORDLIST_SIZE", "md").strip() or "md"
     return f"{lang}_core_web_{wordlist_size}"
 
 

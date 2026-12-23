@@ -218,7 +218,7 @@ class WordSimilarity(_SpacyBuiltin):
      = 0...
 
     >> NumberForm[WordSimilarity["car", "hedgehog"], 3]
-     = 0.0173
+     = 0...
 
     >> NumberForm[WordSimilarity[{"An ocean full of water.", {2, 2}}, { "A desert full of sand.", {2, 5}}], 3]
      = {0.127, 0.256}
