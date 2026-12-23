@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 """
 Spacy tools
 
@@ -9,7 +7,7 @@ Spacy tools
 
 import heapq
 import re
-from typing import Optional
+from typing import ClassVar
 
 import spacy
 from mathics.core.atoms import String
@@ -85,7 +83,7 @@ def _cases(doc, form):
             feeds.append((_position(t), i, t, iterator))
     heapq.heapify(feeds)
     while feeds:
-        pos, i, token, iterator = heapq.heappop(feeds)
+        _pos, i, token, iterator = heapq.heappop(feeds)
         yield token
         t = try_next(iterator)
         if t:
@@ -160,7 +158,7 @@ def _make_forms():
         forms[name] = filter_named_entity(symbol)
 
     for tag, names in _pos_tags.items():
-        name, phrase_name = names
+        name, _phrase_name = names
         forms[name] = filter_pos(tag)
 
     return forms
@@ -182,16 +180,16 @@ def _position(t):
 class _SpacyBuiltin(Builtin):
     requires = ("spacy",)
 
-    options = {
+    options: ClassVar[dict] = {
         "Language": '"English"',
     }
 
-    messages = {
+    messages: ClassVar[dict] = {
         "runtime": "Spacy gave the following error: ``",
         "lang": 'Language "`1`" is currently not supported with `2`[].',
     }
 
-    _language_codes = {
+    _language_codes: ClassVar[dict] = {
         "English": "en",
         "German": "de",
     }
@@ -216,7 +214,7 @@ class _SpacyBuiltin(Builtin):
             return instance
 
         try:
-            instance = spacy.load(f"{language_code}_core_web_md")
+            instance = spacy.load(f"{language_code}_core_web_sm")
 
             # "via" parameter no longer exists. This was used in MATHICS3_SPACY_DATA
             # if "MATHICS3_SPACY_DATA" in os.environ:
@@ -232,7 +230,7 @@ class _SpacyBuiltin(Builtin):
             evaluation.message(self.get_name(), "runtime", str(e))
             return None
 
-    def _nlp(self, text, evaluation, options) -> Optional[spacy.tokens.doc.Doc]:
+    def _nlp(self, text, evaluation, options) -> spacy.tokens.doc.Doc | None:
         nlp = self._load_spacy(evaluation, options)
         if not nlp:
             return None

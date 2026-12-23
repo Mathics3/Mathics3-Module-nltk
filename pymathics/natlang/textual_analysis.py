@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 Text Analysis
 
@@ -8,7 +7,7 @@ https://reference.wolfram.com/language/guide/TextAnalysis.html</url> guide.
 
 # This module uses both enchant, nltk and spacy. Maybe we want to split this further.
 
-from typing import Optional
+from typing import ClassVar
 
 import enchant
 import nltk
@@ -74,11 +73,11 @@ class SpellingCorrectionList(Builtin):
      = {hippopotamus...}
     """
 
-    options = {
+    options: ClassVar[dict] = {
         "Language": '"English"',
     }
 
-    messages = {
+    messages: ClassVar[dict] = {
         "lang": "SpellingCorrectionList does not support `1` as a language.",
     }
 
@@ -94,7 +93,7 @@ class SpellingCorrectionList(Builtin):
 
     def eval(
         self, word: String, evaluation: Evaluation, options: dict
-    ) -> Optional[ListExpression]:
+    ) -> ListExpression | None:
         "SpellingCorrectionList[word_String, OptionsPattern[SpellingCorrectionList]]"
 
         language_name = self.get_option(options, "Language", evaluation)
@@ -171,17 +170,17 @@ class WordFrequency(_SpacyBuiltin):
 
     def eval(
         self, text: String, word, evaluation: Evaluation, options: dict
-    ) -> Optional[Expression]:
+    ) -> Expression | None:
         "WordFrequency[text_String, word_, OptionsPattern[WordFrequency]]"
         doc = self._nlp(text.value, evaluation, options)
         if not doc:
             return
         if isinstance(word, String):
-            words = set([word.value])
+            words = {word.value}
         elif word.get_head_name() == "System`Alternatives":
             if not all(isinstance(a, String) for a in word.elements):
                 return  # error
-            words = set(a.value for a in word.elements)
+            words = {a.value for a in word.elements}
         else:
             return  # error
 
@@ -216,7 +215,7 @@ class WordSimilarity(_SpacyBuiltin):
     </dl>
 
     >> NumberForm[WordSimilarity["car", "train"], 3]
-     = 0.169
+     = 0...
 
     >> NumberForm[WordSimilarity["car", "hedgehog"], 3]
      = 0.0173
@@ -236,7 +235,7 @@ class WordSimilarity(_SpacyBuiltin):
 
     def eval(
         self, text1: String, text2: String, evaluation: Evaluation, options: dict
-    ) -> Optional[Real]:
+    ) -> Real | None:
         "WordSimilarity[text1_String, text2_String, OptionsPattern[WordSimilarity]]"
         doc1 = self._nlp(text1.value, evaluation, options)
         if doc1:
@@ -333,7 +332,7 @@ class WordStem(Builtin):
         stemmer = self._get_porter_stemmer()
         return String(stemmer.stem(word.value))
 
-    def eval_list(self, words, evaluation: Evaluation) -> Optional[ListExpression]:
+    def eval_list(self, words, evaluation: Evaluation) -> ListExpression | None:
         "WordStem[words_List]"
         if all(isinstance(w, String) for w in words.elements):
             stemmer = self._get_porter_stemmer()

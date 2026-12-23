@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Load NLTK corpora needed for Mathics3 builtin functions (such as WordTranslation).
+Load NLTK corpora and spaCy language models needed for Mathics3 builtin
+functions (such as WordTranslation).
 """
-
-from __future__ import annotations
 
 import os
 import stat
+import subprocess
 import sys
 from pathlib import Path
 
@@ -42,6 +42,44 @@ def _strip_group_world_write(path: Path) -> None:
                 os.chmod(subdir, sub_private)
 
 
+def _resolve_spacy_model() -> str:
+    """Mirror the Makefile's SPACY_DOWNLOAD / lang / WORDLIST_SIZE logic."""
+    explicit = os.environ.get("SPACY_DOWNLOAD", "").strip()
+    if explicit:
+        return explicit
+
+    lang = os.environ.get("lang", "en").strip() or "en"
+    wordlist_size = os.environ.get("WORDLIST_SIZE", "sm").strip() or "sm"
+    return f"{lang}_core_web_{wordlist_size}"
+
+
+def _download_spacy_model(model_name: str) -> None:
+    """Download the requested spaCy model if it is not already installed."""
+    try:
+        from spacy.util import is_package
+    except ImportError as exc:
+        print(
+            f"Cannot download spaCy model '{model_name}': spacy is not installed ({exc}).",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
+    if is_package(model_name):
+        return
+
+    try:
+        subprocess.run(
+            [sys.executable, "-m", "spacy", "download", model_name],
+            check=True,
+        )
+    except subprocess.CalledProcessError as exc:
+        print(
+            f"Stopping after spaCy download failure for '{model_name}' (exit {exc.returncode}).",
+            file=sys.stderr,
+        )
+        sys.exit(exc.returncode or 1)
+
+
 def main() -> None:
     env_dir = os.environ.get("NLTK_DATA")
     data_dir = Path(env_dir).expanduser() if env_dir else Path.cwd() / ".nltk_data"
@@ -73,6 +111,9 @@ def main() -> None:
 
         # Ensure newly unpacked subdirectories under data_dir are also private.
         _strip_group_world_write(data_dir)
+
+    spacy_model = _resolve_spacy_model()
+    _download_spacy_model(spacy_model)
 
 
 if __name__ == "__main__":
