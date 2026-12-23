@@ -66,6 +66,10 @@ dev = [
     "pytest",
 ]
 
+[tool.mypy]
+namespace_packages = true
+explicit_package_bases = true
+
 [tool.setuptools]
 packages = [
     "pymathics.natlang",

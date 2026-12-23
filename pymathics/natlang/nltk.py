@@ -64,7 +64,7 @@ class _WordNetBuiltin(Builtin):
         "wordnet": "WordNet returned the following error: ``",
     }
 
-    _wordnet_instances = {}  # noqa: RUF012
+    _wordnet_instances: dict = {}  # noqa: RUF012
 
     def _language_name(self, evaluation: Evaluation, options: dict):
         return self.get_option(options, "Language", evaluation)
@@ -201,7 +201,7 @@ class _WordNetBuiltin(Builtin):
 
 
 class _WordListBuiltin(_WordNetBuiltin):
-    _dictionary = {}  # noqa: RUF012
+    _dictionary: dict = {}  # noqa: RUF012
 
     def _words(self, language_name, ilk, evaluation):
         wordnet, language_code = self._load_wordnet(evaluation, language_name)

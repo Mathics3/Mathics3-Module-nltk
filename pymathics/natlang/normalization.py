@@ -299,6 +299,7 @@ class TextWords(_SpacyBuiltin):
             return ListExpression(
                 *[String(word.text) for word in doc if word.pos != punctuation],
             )
+        return None
 
     def eval_n(self, text: String, n: Integer, evaluation: Evaluation, options: dict):
         "TextWords[text_String, n_Integer, OptionsPattern[]]"
@@ -311,3 +312,4 @@ class TextWords(_SpacyBuiltin):
                     n.value,
                 ),
             )
+        return None
