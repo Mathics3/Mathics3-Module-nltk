@@ -96,12 +96,11 @@ class TextCases(_SpacyBuiltin):
     >> TextCases["I was in London last year.", "City"]
      = {London}
 
-    ## >> TextCases[Import["ExampleData/EinsteinSzilLetter.txt"], "Person", 3][[2;;3]]
-    ##  = {L. Szilard, Joliot}
+    >> TextCases[Import["ExampleData/EinsteinSzilLetter.txt"], "Person", 3][[2;;3]]
+      = {F. D. Roosevelt, E. Fermi}
 
-    ## Investigate...
-    ## >> TextCases["Saul, Peter and Mr Johnes say hello.", "Person", 3][[2;;3]]
-    ##  = {Peter, Johnes}
+    >> TextCases["Saul, Peter and Mr Johnes say hello.", "Person", 3][[2;;3]]
+      = {Peter, Johnes}
 
     """
 

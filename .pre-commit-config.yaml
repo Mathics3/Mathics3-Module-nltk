@@ -1,7 +1,7 @@
 default_language_version:
   python: python
 repos:
--   repo: https://github.com/pre-commit/pre-commit-hooks
+  - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v4.5.0
     hooks:
     - id: check-merge-conflict
@@ -13,14 +13,28 @@ repos:
       exclude: ChangeLog-spell-corrected.diff
     - id: trailing-whitespace
       exclude: ChangeLog-spell-corrected.diff
--   repo: https://github.com/psf/black
+  - repo: https://github.com/pycqa/isort
+    rev: 5.13.2
+    hooks:
+      - id: isort
+        stages: [pre-commit]
+        args: ["--profile", "black"]
+  - repo: https://github.com/psf/black
     rev: 25.11.0
     hooks:
     - id: black
       language_version: python3
-      exclude: 'mathicsscript/version.py'
-# -   repo: https://github.com/pycqa/flake8
-#     rev: 3.9.2
-#     hooks:
-#       - id: flake8
-#         stages: [commit]
+      exclude: 'pymathics/natlang/version.py'
+      stages: [pre-commit]
+  - repo: https://github.com/python-jsonschema/check-jsonschema
+    rev: 0.31.0  # Use the latest version
+    hooks:
+      - id: check-github-workflows
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.11.2
+    hooks:
+      - id: mypy
+        args:
+          - --install-types
+          - --ignore-missing-imports
+          - --non-interactive
