@@ -22,12 +22,12 @@ from nltk.corpus.reader.wordnet import WordNetError
 sort_order = "Language Translation"
 
 try:
-    import lgn
+    from nltk import langnames
 
-    _HAVE_LGN = True
+    _HAVE_LANGNAMES = True
 except ImportError:
-    lgn = None
-    _HAVE_LGN = False
+    langnames = None
+    _HAVE_LANGNAMES = False
 
 
 class LanguageIdentify(Builtin):
@@ -73,7 +73,7 @@ class WordTranslation(Builtin):
      = ...
     """
 
-    requires = ("lgn",)
+    requires = ("nltk",)
 
     # Set checking that the number of arguments required to exactly two.
     eval_error = Builtin.generic_argument_error
@@ -92,12 +92,12 @@ def eval_WordTranslation(word: str, language_name: str):
     """
     Return a list of translations of `word` in English to `language_name`.
     """
-    if not _HAVE_LGN:
+    if not _HAVE_LANGNAMES:
         return SymbolFailed
 
     # Convert "language_name" using NLTK's langnames utility
     # to its 3-letter ISO 639-3 code.
-    iso_code = lgn.langcode(language_name, typ=3)
+    iso_code = langnames.langcode(language_name, typ=3)
 
     if iso_code is None:
         return SymbolFailed

@@ -22,7 +22,7 @@ SPACY_DOWNLOAD ?= $(lang)_core_web_$(WORDLIST_SIZE)
    check \
    check-consistency-and-style \
    clean \
-   develop dist doc doc-data download \
+   develop dist doc doc-data download-data \
    pypi-setup \
    pytest \
    rmChangeLog \

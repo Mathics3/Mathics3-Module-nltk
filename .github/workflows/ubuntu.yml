@@ -10,7 +10,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      NLTK_DATA: "tmp/nktk_data"
+      NLTK_DATA: "tmp/nltk_data"
     strategy:
       matrix:
         python-version: ['3.12', '3.13', '3.14', '3.15']

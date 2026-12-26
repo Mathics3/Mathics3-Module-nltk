@@ -58,7 +58,7 @@ class DeleteStopwords(_SpacyBuiltin):
         def filter_words(words):
             for w in words:
                 s = w.get_string_value()
-                if s is not None or is_stop is not None and is_stop(s) is not None:
+                if s is not None and not (is_stop and is_stop(s)):
                     yield String(s)
 
         return ListExpression(*list(filter_words(li.elements)))

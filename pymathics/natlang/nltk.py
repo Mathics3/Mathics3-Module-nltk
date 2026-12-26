@@ -64,6 +64,8 @@ class _WordNetBuiltin(Builtin):
         "wordnet": "WordNet returned the following error: ``",
     }
 
+    # In order to save space, use a class variable. This way,
+    # each instance of a _WordNetBuiltin shares the same language data.
     _wordnet_instances: dict = {}  # noqa: RUF012
 
     def _language_name(self, evaluation: Evaluation, options: dict):

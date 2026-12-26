@@ -197,9 +197,9 @@ class _SpacyBuiltin(Builtin):
         "German": "de",
     }
 
-    def __init__(self, *args, **kwargs):
-        super().__init__()
-        self._spacy_instances = {}
+    # In order to save space, use a class variable. This way,
+    # each instance of a _SpacyBuiltin shares the same language data.
+    _spacy_instances: dict = {}  # noqa: RUF012
 
     def _load_spacy(self, evaluation: Evaluation, options: dict):
         language_code = None
@@ -214,7 +214,7 @@ class _SpacyBuiltin(Builtin):
             )
             return None
 
-        instance = self._spacy_instances.get(language_code)
+        instance = _SpacyBuiltin._spacy_instances.get(language_code)
         if instance:
             return instance
 
@@ -229,7 +229,7 @@ class _SpacyBuiltin(Builtin):
             # else:
             #     instance = spacy.load(f"{language_code}_core_web_md")
 
-            self._spacy_instances[language_code] = instance
+            _SpacyBuiltin._spacy_instances[language_code] = instance
             return instance
         except RuntimeError as e:
             evaluation.message(self.get_name(), "runtime", str(e))

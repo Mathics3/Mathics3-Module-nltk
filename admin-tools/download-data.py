@@ -18,7 +18,7 @@ import nltk
 PACKAGES: list[tuple[str, str]] = [
     ("bcp47", "corpora/bcp47"),
     ("english_wordnet", "corpora/english_wordnet"),
-    ("omw-1.4", "corpora/omw-1.4"),
+    ("omw-2.0", "corpora/omw-2.0"),
 ]
 
 
