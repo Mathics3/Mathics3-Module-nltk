@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 """
 Spacy tools
 
@@ -9,13 +7,13 @@ Spacy tools
 
 import heapq
 import re
-from typing import Optional
+from typing import ClassVar, Final
 
 import spacy
 from mathics.core.atoms import String
 from mathics.core.builtin import Builtin
 from mathics.core.evaluation import Evaluation
-from mathics.core.symbols import strip_context
+from mathics.core.symbols import Symbol, strip_context
 from mathics.core.systemsymbols import SymbolAlternatives
 from spacy.tokens import Span
 
@@ -56,6 +54,9 @@ _pos_tags = {
 }
 
 
+SymbolContaining: Final[Symbol] = Symbol("Pymathics`Containing")
+
+
 def _cases(doc, form):
     if isinstance(form, String):
         generators = [_forms.get(form.value)]
@@ -63,7 +64,7 @@ def _cases(doc, form):
         if not all(isinstance(f, String) for f in form.elements):
             return  # error
         generators = [_forms.get(f.value) for f in form.elements]
-    elif form.has_form("Pymathics`Containing", 2):
+    elif form.has_form(SymbolContaining, 2):
         for t in _containing(doc, *form.elements):
             yield t
         return
@@ -85,7 +86,7 @@ def _cases(doc, form):
             feeds.append((_position(t), i, t, iterator))
     heapq.heapify(feeds)
     while feeds:
-        pos, i, token, iterator = heapq.heappop(feeds)
+        _pos, i, token, iterator = heapq.heappop(feeds)
         yield token
         t = try_next(iterator)
         if t:
@@ -160,7 +161,7 @@ def _make_forms():
         forms[name] = filter_named_entity(symbol)
 
     for tag, names in _pos_tags.items():
-        name, phrase_name = names
+        name, _phrase_name = names
         forms[name] = filter_pos(tag)
 
     return forms
@@ -182,21 +183,23 @@ def _position(t):
 class _SpacyBuiltin(Builtin):
     requires = ("spacy",)
 
-    options = {
+    options: ClassVar[dict] = {
         "Language": '"English"',
     }
 
-    messages = {
+    messages: ClassVar[dict] = {
         "runtime": "Spacy gave the following error: ``",
         "lang": 'Language "`1`" is currently not supported with `2`[].',
     }
 
-    _language_codes = {
+    _language_codes: ClassVar[dict] = {
         "English": "en",
         "German": "de",
     }
 
-    _spacy_instances = {}
+    # In order to save space, use a class variable. This way,
+    # each instance of a _SpacyBuiltin shares the same language data.
+    _spacy_instances: dict = {}  # noqa: RUF012
 
     def _load_spacy(self, evaluation: Evaluation, options: dict):
         language_code = None
@@ -232,7 +235,7 @@ class _SpacyBuiltin(Builtin):
             evaluation.message(self.get_name(), "runtime", str(e))
             return None
 
-    def _nlp(self, text, evaluation, options) -> Optional[spacy.tokens.doc.Doc]:
+    def _nlp(self, text, evaluation, options) -> spacy.tokens.doc.Doc | None:
         nlp = self._load_spacy(evaluation, options)
         if not nlp:
             return None

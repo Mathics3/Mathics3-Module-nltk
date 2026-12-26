@@ -24,7 +24,7 @@ Example Session
    In[7] = LanguageIdentify["eins zwei drei"]
    Out[7]= "German"
 
-Other examples can be found in the `test file <https://github.com/Mathics3/Mathics3-Module-nltk/blob/master/test/test_ntlk.py>`_.
+Other examples can be found in the `test file <https://github.com/Mathics3/Mathics3-Module-nltk/blob/master/test/test_nltk.py>`_.
 
 Installing and Running
 ----------------------

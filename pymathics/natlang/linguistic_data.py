@@ -1,10 +1,10 @@
-# -*- coding: utf-8 -*-
 """
 Linguistic Data
 
 See the corresponding <url>:WMA:https://reference.wolfram.com/language/guide/LinguisticData.html</url> guide.
 
 """
+
 # This module uses nltk.
 
 
@@ -16,7 +16,6 @@ See the corresponding <url>:WMA:https://reference.wolfram.com/language/guide/Lin
 
 import re
 from itertools import islice
-from typing import Optional
 
 from mathics.builtin.atomic.strings import anchor_pattern
 from mathics.builtin.numbers.randomnumbers import RandomEnv
@@ -192,7 +191,7 @@ class DictionaryWordQ(_WordNetBuiltin):
     def eval(self, word, evaluation: Evaluation, options: dict):
         "DictionaryWordQ[word_String,  OptionsPattern[DictionaryWordQ]]"
         if not isinstance(word, String):
-            return False
+            return SymbolFalse
         wordnet, language_code = self._load_wordnet(
             evaluation, self._language_name(evaluation, options)
         )
@@ -393,9 +392,7 @@ class WordData(_WordListBuiltin):
         evaluation.message(self.get_name(), "notprop", property)
 
     def _parts_of_speech(self, py_word, wordnet, language_code):
-        parts = set(
-            syn.pos() for syn, _ in self._senses(py_word, wordnet, language_code)
-        )
+        parts = {syn.pos() for syn, _ in self._senses(py_word, wordnet, language_code)}
         if not parts:
             return Expression(SymbolMissing, StringNotAvailable)
         else:
@@ -432,28 +429,29 @@ class WordData(_WordListBuiltin):
         except MessageException as e:
             e.message(evaluation)
 
-    def eval(self, word, evaluation: Evaluation, options: dict) -> Optional[Expression]:
+    def eval(self, word, evaluation: Evaluation, options: dict) -> Expression | None:
         "WordData[word_, OptionsPattern[WordData]]"
         if word.get_head() is SymbolStringExpression:
             return Expression(SymbolDictionaryLookup, word)
         elif isinstance(word, String) or word.get_head() is SymbolList:
             pass
         else:
-            return
+            return None
 
         wordnet, language_code = self._load_wordnet(
             evaluation, self._language_name(evaluation, options)
         )
         if not wordnet:
-            return
+            return None
 
         py_word = self._parse_word(word)
         if not py_word:
-            return
+            return None
 
         senses = self._senses(py_word, wordnet, language_code)
         if senses is not None:
             return ListExpression(*[[String(s) for s in desc] for syn, desc in senses])
+        return None
 
     def eval_property(self, word, property, evaluation: Evaluation, options: dict):
         "WordData[word_, property_String, OptionsPattern[WordData]]"

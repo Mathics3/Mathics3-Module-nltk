@@ -3,14 +3,12 @@ import importlib
 import os
 import os.path as osp
 import pkgutil
+from types import ModuleType
+from typing import Final
 
 import pytest
-
-from types import ModuleType
-from typing import Dict
-
-from mathics.core.load_builtin import name_is_builtin_symbol
 from mathics.core.builtin import Builtin
+from mathics.core.load_builtin import name_is_builtin_symbol
 from mathics.doc.gather import skip_doc
 
 from pymathics.natlang import __file__ as module_initfile_path
@@ -67,10 +65,10 @@ if CHECK_GRAMMAR:
 
         language_tool = language_tool_python.LanguageToolPublicAPI("en-US")
         # , config={ 'cacheSize': 1000, 'pipelineCaching': True })
-    except Exception:
+    except Exception:  # noqa: BLE001, S110
         pass
 
-module_subdirs = tuple()
+module_subdirs: tuple[str, ...] = ()
 
 __py_files__ = [
     osp.basename(f[0:-3]) for f in glob.glob(osp.join(module_path, "[a-z]*.py"))
@@ -80,15 +78,15 @@ __py_files__ = [
 def import_module(module_name: str):
     try:
         module = importlib.import_module("pymathics.natlang." + module_name)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(e)
-        return None
+        return
 
     modules[module_name] = module
 
 
 # exclude_files = set(("codetables", "base"))
-module_names = [f for f in __py_files__]
+module_names: list[str] = [f for f in __py_files__]
 
 
 for subdir in module_subdirs:
@@ -98,7 +96,7 @@ for subdir in module_subdirs:
         module_names.append(f"{subdir}.{modname}")
 
 
-modules: Dict[str, ModuleType] = dict()
+modules: dict[str, ModuleType] = {}
 for module_name in module_names:
     import_module(module_name)
 

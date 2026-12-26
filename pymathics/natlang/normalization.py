@@ -12,7 +12,6 @@ This module uses spacy as a backend.
 
 import itertools
 from itertools import islice
-from typing import Optional
 
 import spacy
 from mathics.core.atoms import Integer, String
@@ -59,9 +58,7 @@ class DeleteStopwords(_SpacyBuiltin):
         def filter_words(words):
             for w in words:
                 s = w.get_string_value()
-                if s is not None:
-                    yield String(s)
-                elif is_stop is not None and is_stop(s) is not None:
+                if s is not None and not (is_stop and is_stop(s)):
                     yield String(s)
 
         return ListExpression(*list(filter_words(li.elements)))
@@ -99,11 +96,11 @@ class TextCases(_SpacyBuiltin):
     >> TextCases["I was in London last year.", "City"]
      = {London}
 
-    ## >> TextCases[Import["ExampleData/EinsteinSzilLetter.txt"], "Person", 3][[2;;3]]
-    ##  = {L. Szilard, Joliot}
+    >> TextCases[Import["ExampleData/EinsteinSzilLetter.txt"], "Person", 3][[2;;3]]
+      = {F. D. Roosevelt, E. Fermi}
 
     >> TextCases["Saul, Peter and Mr Johnes say hello.", "Person", 3][[2;;3]]
-     = {Peter, Johnes}
+      = {Peter, Johnes}
 
     """
 
@@ -123,7 +120,7 @@ class TextCases(_SpacyBuiltin):
         "TextCases[text_String, form_, n_Integer,  OptionsPattern[TextCases]]"
         doc = self._nlp(text.value, evaluation, options)
         if doc:
-            items = islice((t.text for t in _cases(doc, form)), n.value)
+            items = islice((t.text for t in _cases(doc, form)), 0, n.value)
             return ListExpression(*(from_python(item) for item in items))
 
 
@@ -219,21 +216,23 @@ class TextStructure(_SpacyBuiltin):
      = {(Sentence, ((Verb Phrase, (Noun Phrase, (Determiner, The), (Noun, cat)), (Verb, sat), (Prepositional Phrase, (Preposition, on), (Noun Phrase, (Determiner, the), (Noun, mat))), (Punctuation, .))))}
     """
 
-    _root_pos = set(i for i, names in _pos_tags.items() if names[1])
+    _root_pos = {i for i, names in _pos_tags.items() if names[1]}
     summary_text = "retrieve the grammatical structure of a text"
 
     def _to_constituent_string(self, node):
         token, children = node
         name, phrase_name = _pos_tags.get(token.pos, ("Unknown", "Unknown Phrase"))
         if not children:
-            return "(%s, %s)" % (name, token.text)
+            return f"({name}, {token.text})"
         else:
             sub = ", ".join(
                 self._to_constituent_string(next_node) for next_node in children
             )
-            return "(%s, %s)" % (phrase_name, sub)
+            return f"({phrase_name}, {sub})"
 
-    def _to_tree(self, tokens, path=[]):
+    def _to_tree(self, tokens, path=None):
+        if path is None:
+            path = []
         roots = []
         i = 0
         while i < len(tokens):
@@ -263,7 +262,7 @@ class TextStructure(_SpacyBuiltin):
         doc = self._nlp(text.value, evaluation, options)
         if doc:
             tree = self._to_tree(list(doc))
-            sents = ["(Sentence, (%s))" % self._to_constituent_string(x) for x in tree]
+            sents = [f"(Sentence, ({self._to_constituent_string(x)}))" for x in tree]
             return ListExpression(*(String(sent) for sent in sents))
 
 
@@ -292,7 +291,7 @@ class TextWords(_SpacyBuiltin):
 
     def eval(
         self, text: String, evaluation: Evaluation, options: dict
-    ) -> Optional[ListExpression]:
+    ) -> ListExpression | None:
         "TextWords[text_String, OptionsPattern[]]"
         doc = self._nlp(text.value, evaluation, options)
         if doc:
@@ -300,6 +299,7 @@ class TextWords(_SpacyBuiltin):
             return ListExpression(
                 *[String(word.text) for word in doc if word.pos != punctuation],
             )
+        return None
 
     def eval_n(self, text: String, n: Integer, evaluation: Evaluation, options: dict):
         "TextWords[text_String, n_Integer, OptionsPattern[]]"
@@ -312,3 +312,4 @@ class TextWords(_SpacyBuiltin):
                     n.value,
                 ),
             )
+        return None

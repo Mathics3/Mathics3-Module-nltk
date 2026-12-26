@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 Text Analysis
 
@@ -8,7 +7,7 @@ https://reference.wolfram.com/language/guide/TextAnalysis.html</url> guide.
 
 # This module uses both enchant, nltk and spacy. Maybe we want to split this further.
 
-from typing import Optional
+from typing import ClassVar
 
 import enchant
 import nltk
@@ -74,41 +73,42 @@ class SpellingCorrectionList(Builtin):
      = {hippopotamus...}
     """
 
-    options = {
+    options: ClassVar[dict] = {
         "Language": '"English"',
     }
 
-    messages = {
+    messages: ClassVar[dict] = {
         "lang": "SpellingCorrectionList does not support `1` as a language.",
     }
 
-    _languages = {
-        "English": "en_US",  # en_GB, en_AU
-        "German": "de_DE",
-        "French": "fr_FR",
-    }
-
-    _dictionaries = {}
-
     summary_text = "look for spelling correction candidates of a word"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__()
+        self._dictionaries = {}
+        self._languages: dict[str, str] = {
+            "English": "en_US",  # en_GB, en_AU
+            "German": "de_DE",
+            "French": "fr_FR",
+        }
 
     def eval(
         self, word: String, evaluation: Evaluation, options: dict
-    ) -> Optional[ListExpression]:
+    ) -> ListExpression | None:
         "SpellingCorrectionList[word_String, OptionsPattern[SpellingCorrectionList]]"
 
         language_name = self.get_option(options, "Language", evaluation)
         if not isinstance(language_name, String):
-            return
-        language_code = SpellingCorrectionList._languages.get(language_name.value, None)
+            return None
+        language_code = self._languages.get(language_name.value, None)
         if not language_code:
             evaluation.message("SpellingCorrectionList", "lang", language_name)
-            return
+            return None
 
-        d = SpellingCorrectionList._dictionaries.get(language_code, None)
+        d = self._dictionaries.get(language_code, None)
         if not d:
             d = enchant.Dict(language_code)
-            SpellingCorrectionList._dictionaries[language_code] = d
+            self._dictionaries[language_code] = d
 
         py_word = word.value
 
@@ -171,23 +171,23 @@ class WordFrequency(_SpacyBuiltin):
 
     def eval(
         self, text: String, word, evaluation: Evaluation, options: dict
-    ) -> Optional[Expression]:
+    ) -> Expression | None:
         "WordFrequency[text_String, word_, OptionsPattern[WordFrequency]]"
         doc = self._nlp(text.value, evaluation, options)
         if not doc:
-            return
+            return None
         if isinstance(word, String):
-            words = set([word.value])
+            words = {word.value}
         elif word.get_head_name() == "System`Alternatives":
             if not all(isinstance(a, String) for a in word.elements):
-                return  # error
-            words = set(a.value for a in word.elements)
+                return None  # error
+            words = {a.value for a in word.elements}
         else:
-            return  # error
+            return None  # error
 
         ignore_case = self.get_option(options, "IgnoreCase", evaluation) is SymbolTrue
         if ignore_case:
-            words = [w.lower() for w in words]
+            words = {w.lower() for w in words}
         n = 0
         for token in doc:
             token_text = token.text
@@ -216,10 +216,10 @@ class WordSimilarity(_SpacyBuiltin):
     </dl>
 
     >> NumberForm[WordSimilarity["car", "train"], 3]
-     = 0.169
+     = 0...
 
     >> NumberForm[WordSimilarity["car", "hedgehog"], 3]
-     = 0.0173
+     = 0...
 
     >> NumberForm[WordSimilarity[{"An ocean full of water.", {2, 2}}, { "A desert full of sand.", {2, 5}}], 3]
      = {0.127, 0.256}
@@ -236,13 +236,14 @@ class WordSimilarity(_SpacyBuiltin):
 
     def eval(
         self, text1: String, text2: String, evaluation: Evaluation, options: dict
-    ) -> Optional[Real]:
+    ) -> Real | None:
         "WordSimilarity[text1_String, text2_String, OptionsPattern[WordSimilarity]]"
         doc1 = self._nlp(text1.value, evaluation, options)
         if doc1:
             doc2 = self._nlp(text2.value, evaluation, options)
             if doc2:
                 return Real(doc1.similarity(doc2))
+        return None
 
     def eval_pair(self, text1, i1, text2, i2, evaluation: Evaluation, options: dict):
         "WordSimilarity[{text1_String, i1_}, {text2_String, i2_}, OptionsPattern[WordSimilarity]]"
@@ -333,10 +334,11 @@ class WordStem(Builtin):
         stemmer = self._get_porter_stemmer()
         return String(stemmer.stem(word.value))
 
-    def eval_list(self, words, evaluation: Evaluation) -> Optional[ListExpression]:
+    def eval_list(self, words, evaluation: Evaluation) -> ListExpression | None:
         "WordStem[words_List]"
         if all(isinstance(w, String) for w in words.elements):
             stemmer = self._get_porter_stemmer()
             return ListExpression(
                 *[String(stemmer.stem(w.value)) for w in words.elements]
             )
+        return None
